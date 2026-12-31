@@ -79,7 +79,7 @@ type Paint = (
 ) => void;
 function sculpture(g: T.Group, end = false): Paint {
   const n = 96;
-  const openBook = end ? null : binding(g, covers, red);
+  const openBook = end ? null : binding(g, covers);
   // Whole fin pitches are interchangeable while the ring is closed.
   // Hold the phase on scroll so every fin keeps its assigned book.
   const pitch = (2 * PI) / n;
@@ -172,7 +172,7 @@ function sculpture(g: T.Group, end = false): Paint {
     const chapter = Math.min(3, Math.max(0, Math.floor((p - 2.2) / 2)));
     const amount = end
       ? 0
-      : ease((1 - Math.abs(p - (3.2 + chapter * 2)) - 0.055) / 0.7);
+      : clamp((1 - Math.abs(p - (3.2 + chapter * 2)) - 0.045) / 0.746);
     p = end ? p : clamp(p / 2.08);
     const mob = innerWidth <= innerHeight,
       radius = end
@@ -244,7 +244,7 @@ function sculpture(g: T.Group, end = false): Paint {
         mix(axis.z * (1 - twist), (v - 0.5) * bw * 0.11, split),
       );
       if (amount > 0 && j === chapter) o.position.y = -40;
-      else o.position.y -= h * ease(amount / 0.69);
+      else o.position.y -= h * ease(amount / 0.425);
       o.rotation.set(0, 0, 0);
       o.rotateZ(lean * (1 - twist) + 1.3 * (v - 0.5) * fanSpread);
       o.rotateX(tilt * (1 - twist));
@@ -297,7 +297,7 @@ function sculpture(g: T.Group, end = false): Paint {
 
     cards.forEach((c, j) => {
       const [x, cy0] = center(j),
-        y = cy0 - h * ease(amount / 0.69),
+        y = cy0 - h * ease(amount / 0.425),
         a = ease((split - 0.72 - j * 0.032) * 5.5);
       c.visible = shadows[j].visible =
         a > 0.001 && !(amount > 0 && j === chapter) && amount < 0.68;
@@ -437,7 +437,9 @@ export function start() {
   const sun = new T.DirectionalLight(0xfff5e5, 2.55);
   sun.position.set(-8, 13, 12);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
+  const quality = innerWidth > 960 ? 2048 : 1024;
+  sun.shadow.mapSize.set(quality, quality);
+  sun.shadow.radius = quality / 420;
   Object.assign(sun.shadow.camera, {
     left: -11,
     right: 11,
@@ -447,8 +449,8 @@ export function start() {
     far: 48,
   });
   sun.shadow.camera.updateProjectionMatrix();
-  sun.shadow.normalBias = 0.009;
-  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.012;
+  sun.shadow.bias = -0.00019;
   s.add(new T.HemisphereLight(0xfff3eb, 0xffdaca, 1.26), sun);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   let x = -9999,
@@ -490,6 +492,7 @@ export function start() {
   const stageRoot = document.querySelector<HTMLElement>(".stage")!;
   const chapters = stageRoot.querySelectorAll<HTMLElement>(".chapter");
   const links = stageRoot.querySelectorAll(".strip a");
+  const strip = stageRoot.querySelector<HTMLElement>(".strip");
   let flight: {
     from: number;
     to: number;
@@ -537,7 +540,7 @@ export function start() {
       to,
       start: performance.now(),
       duration:
-        (from < 2 ? 1840 : from > 2.4 ? 940 : 0) + (to > 2.3 ? 1460 : 0),
+        (from < 2 ? 2150 : from > 2.4 ? 1380 : 0) + (to > 2.3 ? 2650 : 0),
     };
     if (location.hash !== a.hash) history.pushState(null, "", a.hash);
     cue.scrollIntoView({ behavior: "instant" });
@@ -549,7 +552,7 @@ export function start() {
   function travel(ms: number) {
     const f = flight!;
     const elapsed = ms - f.start;
-    const first = f.duration - (f.to > 2.3 ? 1460 : 0);
+    const first = f.duration - (f.to > 2.3 ? 2650 : 0);
     if (elapsed >= f.duration) {
       flight = null;
       return f.to;
@@ -559,7 +562,9 @@ export function start() {
         f.from < 2.2 ? 2.2 : 2.2 + 2 * Math.round((f.from - 2.2) / 2);
       return mix(f.from, shelf, ease(elapsed / first));
     }
-    return f.to - 1 + ease((elapsed - first) / 1460);
+    const u = (elapsed - first) / 2650;
+    // Slow the camera at the flyleaf without pausing the page turn.
+    return f.to - 1 + u + 0.061 * Math.sin(2 * Math.PI * u);
   }
   let last = -1,
     dirty = true;
@@ -629,7 +634,7 @@ export function start() {
                 : Math.min(9.2, 3.2 + 2 * Math.floor((p - 2.48) / 2));
         if (flight && !reduce.matches) p = scrollPose = travel(ms);
         if (scrollPose < 0 || reduce.matches) scrollPose = p;
-        scrollPose += (p - scrollPose) * (1 - Math.exp(-delta / 92));
+        scrollPose += (p - scrollPose) * (1 - Math.exp(-delta / 126));
         if (Math.abs(scrollPose - p) < 0.0004) scrollPose = p;
         p = scrollPose;
         stage.style.setProperty("--intro", String(1 - ease(p / 0.41)));
@@ -638,7 +643,7 @@ export function start() {
         let active = -1;
         chapters.forEach((el, i) => {
           const dist = Math.abs(p - (3.2 + i * 2));
-          const alpha = 1 - ease((dist - 0.37) / 0.24);
+          const alpha = 1 - ease((dist - 0.255) / (i === 3 ? 0.137 : 0.2));
           el.style.opacity = String(alpha);
           el.style.transform = "translateY(" + (1 - alpha) * 3 + "vh)";
           el.style.visibility = alpha > 0 ? "visible" : "hidden";
@@ -646,7 +651,7 @@ export function start() {
           if (el.inert !== hidden) el.inert = hidden;
           if (alpha > 0.5) active = i;
           const lift =
-            ease((0.82 - dist) / 0.21) * (1 - ease((0.63 - dist) / 0.17));
+            ease((0.86 - dist) / 0.16) * (1 - ease((0.657 - dist) / 0.124));
           const cue = el.parentElement?.querySelector<HTMLElement>(
             '[data-opening="' + i + '"]',
           );
@@ -661,12 +666,17 @@ export function start() {
             ));
         stage.style.setProperty("--shelf", String(shelf));
         stage.classList.toggle("shelved", shelf > 0.88);
-        stage.style.setProperty(
-          "--strip",
-          String(1 - ease((p - 0.05) / 0.25) + ease((p - 1.69) / 0.29)),
-        );
+        const distance =
+          p < 2.2 ? 1 : Math.abs(p - (3.2 + 2 * Math.round((p - 3.2) / 2)));
+        const opacity =
+          1 -
+          ease((p - 0.05) / 0.25) +
+          ease((p - 1.69) / 0.29) *
+            ease((Math.abs(distance - 0.58) - 0.16) / 0.114);
+        stage.style.setProperty("--strip", String(opacity));
+        if (strip && strip.inert !== opacity < 0.4) strip.inert = opacity < 0.4;
         stage.style.setProperty("--read", (100 * p) / 10.2 + "%");
-        heroRenderer.shadowMap.enabled = p > 2.38;
+        heroRenderer.shadowMap.enabled = p > 2.25;
       } else if (type === "end") p = 1 - ease(p);
       if (reduce.matches && type !== "hero") p = type === "end" ? 0 : 1;
       paint(
