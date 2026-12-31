@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy && npm run deploy:pages",
+    "deploy:pages": "node pages/deploy.mjs"
   },
   "keywords": [],
   "author": "",
