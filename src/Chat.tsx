@@ -75,10 +75,6 @@ export default function Chat({ quick }: { quick: () => void }) {
   }
   return (
     <div className="chat">
-      <small className="local">
-        Cloudflare AI receives your question and recent chat. Leave out private
-        details. Check answers against the project notes.
-      </small>
       {!!history.length && (
         <div className="transcript" ref={log} role="log">
           {history.map((m, i) => (

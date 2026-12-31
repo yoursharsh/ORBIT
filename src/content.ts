@@ -69,13 +69,13 @@ export const skills = [
     1,
   ],
   [
-    "Research",
-    "EchoCount takes an audio source counting research problem from the Sanada paper into an interactive application.",
-    3,
-  ],
-  [
     "Deployment",
     "CivicEase uses Cloudflare Pages, Render and Neon. HisabVoice links its Pages address to the app on Railway.",
+    0,
+  ],
+  [
+    "Inside ORBIT",
+    "96 paper fins form four books. Scroll to split the ring, unfold the pages and reverse the sequence. React powers the controls and Three.js draws the sculpture.",
     0,
   ],
 ] as const;

@@ -1,3 +1,4 @@
+import { binding } from "./binding";
 import * as T from "three";
 const { sin, cos, PI } = Math;
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
@@ -77,7 +78,8 @@ type Paint = (
   strength: number,
 ) => void;
 function sculpture(g: T.Group, end = false): Paint {
-  const n = 80;
+  const n = 96;
+  const openBook = end ? null : binding(g, covers, red);
   // Whole fin pitches are interchangeable while the ring is closed.
   // Hold the phase on scroll so every fin keeps its assigned book.
   const pitch = (2 * PI) / n;
@@ -157,6 +159,7 @@ function sculpture(g: T.Group, end = false): Paint {
   const o = new T.Object3D(),
     s = shadow(g, 10, 1.55),
     ball = mesh(g, sphere, dark);
+  const lift = [0, 0, 0, 0];
   const cards = covers.map((m) => mesh(g, plane, m));
   const shadows = cards.map(() => shadow(g, 4, 0.4));
   return (w, h, t, p, mx, my, strength) => {
@@ -166,18 +169,24 @@ function sculpture(g: T.Group, end = false): Paint {
       spin = (spin + dt * 0.115) % pitch;
       roll += dt * 0.34;
     }
+    const chapter = Math.min(3, Math.max(0, Math.floor((p - 2.2) / 2)));
+    const amount = end
+      ? 0
+      : ease((1 - Math.abs(p - (3.2 + chapter * 2)) - 0.055) / 0.7);
+    p = end ? p : clamp(p / 2.08);
     const mob = innerWidth <= innerHeight,
       radius = end
         ? Math.min(w * 0.199, h * 0.28)
         : mob
           ? Math.min(w * 0.295, h * 0.13)
           : Math.min(w * 0.166, h * 0.309);
-    const r = radius,
-      cx = end ? 0 : mob ? 0 : w * (0.262 - 0.019 * ease((p - 0.17) / 0.19)),
-      cy = end ? 0 : mob ? -h * 0.151 : h * 0.039;
-    const twist = ease(p / 0.62),
-      split = ease((p - 0.49) / 0.49);
-    const stacked = mob && innerWidth <= 760;
+    const zoom = ease((p - 0.02) / 0.31) * (1 - ease((p - 0.34) / 0.28));
+    const r = radius * (1 + zoom * (mob ? 2.35 : 1.93)),
+      cx = end ? 0 : mob ? 0 : w * 0.26 * (1 - ease(p / 0.32)),
+      cy = end ? 0 : mob ? -h * 0.151 * (1 - zoom) : h * 0.039;
+    const twist = ease((p - 0.365) / 0.35),
+      split = ease((p - 0.726) / 0.274);
+    const stacked = mob;
     const bw = Math.min(
         w * (stacked ? 0.295 : 0.168),
         h * (stacked ? 0.213 : 0.404),
@@ -187,6 +196,15 @@ function sculpture(g: T.Group, end = false): Paint {
       stacked ? ((j % 2) - 0.5) * w * 0.45 : (j - 1.5) * w * 0.235,
       stacked ? (j < 2 ? 0.17 : -0.15) * h : -h * 0.039,
     ];
+    const [bx, by] = center(chapter);
+    openBook?.(chapter, amount, t, w, h, bx, by, bw, mob, mx, my, strength);
+    if (amount >= 0.68) {
+      fins.visible = projection.visible = s.visible = ball.visible = false;
+      for (let j = 0; j < 4; j++) {
+        cards[j].visible = shadows[j].visible = false;
+      }
+      return;
+    }
     const dx = (mx - cx) / r,
       dy = (my - cy) / r;
     const influence =
@@ -200,9 +218,8 @@ function sculpture(g: T.Group, end = false): Paint {
     pose.setFromEuler(new T.Euler(tilt, 0, lean, "ZXY"));
     let bottom = Infinity;
     for (let i = 0; i < n; i++) {
-      const u = i / (n - 1),
-        j = Math.floor(i / 20),
-        v = (i % 20) / 19;
+      const j = Math.floor(i / 24),
+        v = (i % 24) / 23;
       const a = ((i - n / 2) * pitch + spin) * (1 - twist);
       const fan =
         Math.exp(-8 * (1 - cos(pointerAngle - a))) *
@@ -214,19 +231,22 @@ function sculpture(g: T.Group, end = false): Paint {
         .applyQuaternion(pose)
         .multiplyScalar(r * (1 + 0.105 * fan));
       const [tx, ty] = center(j);
-      const px = mix(cx + axis.x, (u - 0.5) * w * 0.91, twist);
+      const fanSpread = (1 - split) * twist;
+      const px = mix(cx + axis.x, tx + (v - 0.5) * bw * 0.92, twist);
       const py = mix(
         cy + axis.y,
-        0.09 * h * sin(u * 6.28 - p * 7.4 + 0.15 * sin(t)),
+        ty + bw * (0.43 * sin(v * PI) - 0.1 + 0.09 * cos(j * 2 + p * 5)),
         twist,
       );
       o.position.set(
-        mix(px, tx + (v - 0.5) * bw * 0.09, split),
-        mix(py, ty + (v - 0.5) * bh * 0.027, split),
-        mix(axis.z * (1 - twist), v * 0.34, split),
+        mix(px, tx + (v - 0.5) * bw * 0.044, split),
+        mix(py, ty + (v - 0.5) * bh * 0.012, split),
+        mix(axis.z * (1 - twist), (v - 0.5) * bw * 0.11, split),
       );
+      if (amount > 0 && j === chapter) o.position.y = -40;
+      else o.position.y -= h * ease(amount / 0.69);
       o.rotation.set(0, 0, 0);
-      o.rotateZ(lean * (1 - twist));
+      o.rotateZ(lean * (1 - twist) + 1.3 * (v - 0.5) * fanSpread);
       o.rotateX(tilt * (1 - twist));
       o.rotateZ(theta);
       o.rotateY((0.64 + fan * 0.38) * (1 - twist) - 1.2 * twist * (1 - split));
@@ -236,9 +256,9 @@ function sculpture(g: T.Group, end = false): Paint {
       );
       const size = (1 + 0.055 * fan) * (1 - twist) + twist;
       o.scale.set(
-        mix(r * 0.89 * size, bw, split),
-        mix(r * 0.84 * size, bh, split),
-        r * (1 - split) + 0.001,
+        mix(mix(r * 0.89 * size, bw * 0.76, twist), bw, split),
+        mix(mix(r * 0.84 * size, bh * 0.76, twist), bh, split),
+        r * (1 - twist) + 0.001,
       );
       o.updateMatrix();
       o.matrix.elements[0] *= 1 + 0.24 * (1 - twist);
@@ -253,7 +273,9 @@ function sculpture(g: T.Group, end = false): Paint {
     fins.instanceMatrix.needsUpdate = true;
     paper.uniforms.fold.value = ease((split - 0.55) * 3);
     shade.uniforms.base.value = mix(bottom + 0.05 * r, -h * 0.27, twist);
-    shade.uniforms.soft.value = 1 - split;
+    shade.uniforms.soft.value = (1 - split) * (1 - zoom);
+    projection.visible = split < 0.999;
+    fins.visible = amount < 0.68;
     s.visible = split < 0.98;
     (s.material as T.ShaderMaterial).uniforms.opacity.value =
       1 - ease((split - 0.24) / 0.74);
@@ -263,166 +285,41 @@ function sculpture(g: T.Group, end = false): Paint {
       -8,
     );
     s.scale.set(mix(r * 4.2, w, twist), r * 0.55, 1);
-    ball.visible = p < 0.95;
-    ball.scale.setScalar((r * 0.082 + 0.055 * sin(p * PI)) * (1 - split));
+    ball.visible = amount < 0.05;
+    ball.scale.setScalar(
+      (r * 0.082 + 0.055 * sin(p * PI)) * (1 - ease(amount / 0.05)),
+    );
     ball.position.set(
       mix(cx + r * 0.15 * cos(t * 0.83), -0.38 * w, twist),
-      cy + 0.05 * r * sin(t * 0.83) + sin(p * PI) * h * 0.31,
-      5,
+      mix(cy + 0.05 * r * sin(t * 0.83) + twist * h * 0.31, -h * 0.29, split),
+      5 + zoom * 9,
     );
+
     cards.forEach((c, j) => {
-      const [x, y] = center(j),
+      const [x, cy0] = center(j),
+        y = cy0 - h * ease(amount / 0.69),
         a = ease((split - 0.72 - j * 0.032) * 5.5);
-      c.visible = shadows[j].visible = a > 0.001;
-      const hinge = -1.565 * (1 - a);
+      c.visible = shadows[j].visible =
+        a > 0.001 && !(amount > 0 && j === chapter) && amount < 0.68;
+      const hover =
+        amount === 0 &&
+        a === 1 &&
+        Math.abs(mx - x) < bw * 0.62 &&
+        Math.abs(my - y) < bh * 0.62
+          ? strength
+          : 0;
+      lift[j] += (hover - lift[j]) * (1 - Math.exp(-dt * 11));
+      const hinge = -1.565 * (1 - a) - 0.23 * lift[j] * (1 - ease(amount * 8));
       c.position.set(
         x + bw * 0.5 * (cos(hinge) - 1),
         y,
-        0.38 - bw * 0.5 * sin(hinge),
+        bw * 0.068 - bw * 0.5 * sin(hinge),
       );
       c.rotation.y = hinge;
       c.scale.set(bw, bh, 1);
       shadows[j].position.set(x - 0.04 * bw, y - bh * 0.51, -7);
       shadows[j].scale.set(1.45 * bw, 0.27 * bw * a, 1);
     });
-  };
-}
-function book(g: T.Group, k: number): Paint {
-  const base = new T.Group(),
-    pop = new T.Group();
-  g.add(base, pop);
-  const pages = Array.from({ length: 20 }, (_, i) => {
-    const page = new T.Group();
-    base.add(page);
-    const cover = i === 0 || i === 19;
-    block(page, 1.35, 0, 0, 2.7, 3.6, 0.014, cover ? red : ivory);
-    if (i === 0)
-      mesh(page, plane, covers[k], 1.35, 0, 0.01).scale.set(2.7, 3.6, 1);
-    return page;
-  });
-  const sh = shadow(g, 8, 1.8);
-  const move: ((t: number) => void)[] = [];
-  if (k === 0) {
-    block(pop, -0.6, 0.18, 0, 3.15, 0.22, 0.64);
-    block(pop, -0.6, 1.73, 0, 3.1, 0.19, 0.5);
-    for (let i = 0; i < 5; i++)
-      block(pop, -1.8 + i * 0.6, 0.95, 0, 0.32, 1.5, 0.36);
-    for (const j of [-1, 1])
-      block(pop, -0.6 + j * 0.73, 2.12, 0, 1.72, 0.15, 0.34).rotation.z =
-        -j * 0.43;
-    block(pop, 1.32, 1, 0.36, 1.64, 2.2, 0.13, red);
-    block(pop, 1.32, 1, 0.46, 1.5, 2.06, 0.09, ivory);
-    for (let i = 0; i < 4; i++) {
-      block(pop, 1.51, 0.4 + i * 0.41, 0.56, 0.78, 0.047, 0.04, dark);
-      block(pop, 0.92, 0.4 + i * 0.41, 0.56, 0.22, 0.062, 0.04).rotation.z =
-        0.85;
-      block(pop, 0.81, 0.36 + i * 0.41, 0.56, 0.12, 0.062, 0.04).rotation.z =
-        -0.76;
-    }
-  } else if (k === 1) {
-    block(pop, 1.27, 1.28, -0.45, 1.55, 2.55, 0.14);
-    block(pop, 1.27, 1.28, -0.34, 1.41, 2.41, 0.1, ivory);
-    for (let i = 0; i < 5; i++)
-      block(pop, 1.12, 2.24 - 0.21 * i, -0.26, 0.94, 0.053, 0.04, dark);
-    for (let i = 0; i < 39; i++) {
-      const x = (i - 19) * 0.12;
-      const a = block(pop, x, 1, 0.35, 0.082, 1, 0.24);
-      move.push(
-        (t) =>
-          (a.scale.y =
-            0.1 +
-            2 *
-              Math.exp(-((x + 0.5) ** 2) / 1.5) *
-              (0.27 + 0.73 * cos(5 * x - t * 2.5) ** 2)),
-      );
-    }
-  } else if (k === 2) {
-    for (let i = 0; i < 6; i++)
-      mesh(
-        pop,
-        new T.TorusGeometry(0.28 + i * 0.24, 0.048, 9, 80),
-        red,
-        0,
-        1.43,
-        0.08 * i,
-      );
-    mesh(pop, sphere, dark, 0, 1.43, 0.46).scale.setScalar(0.18);
-    const rotor = new T.Group();
-    pop.add(rotor);
-    rotor.position.set(0, 1.43, 0.48);
-    for (let i = 0; i < 5; i++) {
-      const a = i * PI * 0.4;
-      mesh(
-        rotor,
-        sphere,
-        dark,
-        1.36 * cos(a),
-        1.36 * sin(a),
-        0,
-      ).scale.setScalar(0.105);
-      block(
-        rotor,
-        0.68 * cos(a),
-        0.68 * sin(a),
-        0,
-        1.36,
-        0.018,
-        0.02,
-        dark,
-      ).rotation.z = a;
-    }
-    move.push((t) => (rotor.rotation.z = t * 0.41));
-  } else {
-    for (let j = 0; j < 3; j++)
-      for (let l = 0; l < 6; l++) {
-        const m = mesh(
-          pop,
-          new T.PlaneGeometry(4.65, 0.032, 80, 1),
-          j === 1 ? dark : red,
-          0,
-          0.46 + j * 0.78 + l * 0.058,
-          0.6 - j * 0.6 - l * 0.08,
-        );
-        const pos = m.geometry.attributes.position;
-        move.push((t) => {
-          for (let i = 0; i < pos.count; i++) {
-            const x = pos.getX(i);
-            pos.setY(
-              i,
-              (i < 81 ? 0.019 : -0.019) +
-                (0.13 + 0.04 * l) *
-                  sin(x * 3.7 + j * 2 + t * 2) *
-                  cos(0.66 * x) ** 2,
-            );
-          }
-          pos.needsUpdate = true;
-        });
-      }
-  }
-  return (w, h, t, p) => {
-    const a = ease((p - 0.02) / 0.62),
-      b = ease((p - 0.32) / 0.52);
-    const scale = Math.min(w / 6.6, h / 5.85);
-    base.scale.setScalar(scale);
-    base.rotation.x = -1.18 * a;
-    base.rotation.y = -0.28 * (1 - a);
-    base.position.set(-1.31 * scale * (1 - a), -0.9 * scale * a, 0);
-    pages.forEach((page, i) => {
-      const v = i / 19;
-      page.rotation.y =
-        -(i < 10 ? PI : 0) * a +
-        sin(PI * a) * 0.85 * (v - 0.5) +
-        0.28 * a * (v - 0.5);
-      page.position.z =
-        0.4 * (0.5 - v) * (1 - a) + 0.36 * Math.min(v, 1 - v) * a;
-    });
-    pop.scale.set(scale, b * scale, scale);
-    pop.position.set(0, -0.89 * scale, 0.6);
-    pop.rotation.y = sin(t * 0.6) * 0.19;
-    pop.visible = b > 0.001;
-    sh.position.y = -1.88 * scale;
-    sh.scale.set((5 + 3 * a) * scale, 1.16 * scale, 1);
-    move.forEach((f) => f(t));
   };
 }
 function other(g: T.Group, type: string): Paint {
@@ -468,12 +365,31 @@ function other(g: T.Group, type: string): Paint {
   }
   if (type === "fold") {
     ball.visible = false;
-    for (let i = 0; i < 10; i++) {
-      const a = mesh(group, plane, red, (i - 4.5) * 0.51, 0, 0);
-      a.scale.set(1, 1.75, 1);
-      a.rotation.y = (i % 2 ? 1 : -1) * Math.acos(0.51);
+    const frame = new T.EdgesGeometry(new T.PlaneGeometry(1.37, 1.33));
+    const wire = new T.LineBasicMaterial({ color: 0x21130a });
+    for (let i = 0; i < 48; i++) {
+      const angle = (i / 48) * 2 * PI;
+      const a =
+        i < 26 ? mesh(group, plane, red) : new T.LineSegments(frame, wire);
+      if (i < 26) a.scale.set(1.37, 1.33, 1);
+      else group.add(a);
+      a.position.set(1.92 * sin(angle), 0, 1.72 * cos(angle));
+      a.rotation.order = "YXZ";
+      a.rotation.y = angle + PI * 0.5;
+      a.rotation.z = angle * 0.5;
     }
   } else {
+    if (type === "orb")
+      for (let i = 1; i < 7; i++) {
+        const ribbon = mesh(
+          group,
+          new T.TorusGeometry(2.75 - i * 0.062, 0.023, 7, 112),
+          red,
+        );
+        ribbon.rotation.order = "ZXY";
+        ribbon.rotation.z = 0.28;
+        ribbon.rotation.x = 1.36 - i * 0.018;
+      }
     const ring = mesh(
       group,
       new T.TorusGeometry(2.75, type === "head" ? 0.009 : 0.05, 12, 128),
@@ -483,7 +399,9 @@ function other(g: T.Group, type: string): Paint {
     ring.rotation.z = 0.28;
     ring.rotation.x = 1.36;
   }
-  shadow(group, 6.4, 0.94).position.y = type === "fold" ? -1.16 : -2.16;
+  const ground = shadow(group, 6.4, 0.94);
+  ground.position.y = type === "fold" ? -1.49 : -2.16;
+  if (type === "fold") ground.position.z = -2.6;
   return (w, h, t) => {
     group.scale.setScalar(
       Math.min(w / 6.1, h / (type === "fold" ? 3.15 : 5.32)),
@@ -495,7 +413,9 @@ function other(g: T.Group, type: string): Paint {
     );
     group.rotation.y = 0.1 * sin(t * 0.66);
     if (type === "fold") {
-      group.rotation.x = 0.42;
+      group.rotation.x = 0.32;
+      ground.position.y = -2.1;
+      group.rotation.y = 0.18 + 0.25 * sin(t * 0.48);
       group.scale.x *= 0.9 + 0.1 * sin(t);
     }
   };
@@ -512,8 +432,23 @@ export function start() {
   const s = new T.Scene(),
     cam = new T.OrthographicCamera(-5, 5, 5, -5, 0.1, 80);
   cam.position.z = 30;
+  heroRenderer.shadowMap.enabled = true;
+  heroRenderer.shadowMap.type = T.PCFShadowMap;
   const sun = new T.DirectionalLight(0xfff5e5, 2.55);
-  sun.position.set(-3, 6, 4);
+  sun.position.set(-8, 13, 12);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, {
+    left: -11,
+    right: 11,
+    bottom: -9,
+    top: 9,
+    near: 1,
+    far: 48,
+  });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.normalBias = 0.009;
+  sun.shadow.bias = -0.0004;
   s.add(new T.HemisphereLight(0xfff3eb, 0xffdaca, 1.26), sun);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   let x = -9999,
@@ -548,19 +483,103 @@ export function start() {
     const paint =
       type === "hero" || type === "end"
         ? sculpture(group, type === "end")
-        : type.startsWith("book")
-          ? book(group, +type.slice(-1))
-          : other(group, type);
+        : other(group, type);
     return { canvas, group, paint, context, type };
   });
   let scrollPose = -1;
+  const stageRoot = document.querySelector<HTMLElement>(".stage")!;
+  const chapters = stageRoot.querySelectorAll<HTMLElement>(".chapter");
+  const links = stageRoot.querySelectorAll(".strip a");
+  let flight: {
+    from: number;
+    to: number;
+    start: number;
+    duration: number;
+  } | null = null;
+  const stopFlight = () => {
+    flight = null;
+  };
+  addEventListener("wheel", stopFlight, { passive: true });
+  addEventListener("touchstart", stopFlight, { passive: true });
+  addEventListener("keydown", stopFlight);
+  // The four shelf poses are identical. Travel via the nearest one instead
+  // of flipping through unrelated projects when a book is chosen directly.
+  document.addEventListener("click", (e) => {
+    if (
+      !(e instanceof MouseEvent) ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.shiftKey ||
+      e.altKey ||
+      e.defaultPrevented
+    )
+      return;
+    const a =
+      e.target instanceof Element
+        ? e.target.closest<HTMLAnchorElement>("a[href^='#']")
+        : null;
+    if (!a) return;
+    const cue = document.getElementById(a.hash.slice(1));
+    if (!cue?.dataset.at || reduce.matches) {
+      stopFlight();
+      return;
+    }
+    const to = Number(cue.dataset.at);
+    if (
+      stageRoot.getBoundingClientRect().bottom < innerHeight - 5 ||
+      scrollPose < 0
+    )
+      return;
+    e.preventDefault();
+    const from = scrollPose;
+    flight = {
+      from,
+      to,
+      start: performance.now(),
+      duration:
+        (from < 2 ? 1840 : from > 2.4 ? 940 : 0) + (to > 2.3 ? 1460 : 0),
+    };
+    if (location.hash !== a.hash) history.pushState(null, "", a.hash);
+    cue.scrollIntoView({ behavior: "instant" });
+    if (e.detail === 0) {
+      stageRoot.tabIndex = -1;
+      stageRoot.focus({ preventScroll: true });
+    }
+  });
+  function travel(ms: number) {
+    const f = flight!;
+    const elapsed = ms - f.start;
+    const first = f.duration - (f.to > 2.3 ? 1460 : 0);
+    if (elapsed >= f.duration) {
+      flight = null;
+      return f.to;
+    }
+    if (elapsed < first) {
+      const shelf =
+        f.from < 2.2 ? 2.2 : 2.2 + 2 * Math.round((f.from - 2.2) / 2);
+      return mix(f.from, shelf, ease(elapsed / first));
+    }
+    return f.to - 1 + ease((elapsed - first) / 1460);
+  }
   let last = -1,
     dirty = true;
   addEventListener("scroll", () => (dirty = true), { passive: true });
   addEventListener("resize", () => (dirty = true));
-  reduce.addEventListener("change", () => (dirty = true));
+  reduce.addEventListener("change", () => {
+    stopFlight();
+    dirty = true;
+  });
+  for (const event of ["click", "input", "timeupdate", "playing", "pause"])
+    stageRoot.addEventListener(
+      event,
+      () => {
+        dirty = true;
+      },
+      true,
+    );
   function frame(ms: number) {
     requestAnimationFrame(frame);
+
     if (document.hidden || (!dirty && (reduce.matches || ms - last < 16)))
       return;
     const delta = Math.min(80, Math.max(1, ms - last));
@@ -577,7 +596,7 @@ export function start() {
         continue;
       const h = 10,
         w = (h * r.width) / r.height;
-      const ratio = Math.min(devicePixelRatio, 1.6, 1800 / r.width);
+      const ratio = Math.min(devicePixelRatio, 1.65, 1900 / r.width);
       const W = Math.round(r.width * ratio),
         H = Math.round(r.height * ratio);
       if (context && (canvas.width !== W || canvas.height !== H)) {
@@ -595,21 +614,59 @@ export function start() {
       if (type === "hero") {
         const stage = canvas.closest<HTMLElement>(".stage")!,
           root = stage.parentElement!;
-        p = clamp(
-          (stage.getBoundingClientRect().top -
-            root.getBoundingClientRect().top) /
-            (root.offsetHeight - stage.offsetHeight),
-        );
-        if (reduce.matches) p = +(p > 0.5);
+        p =
+          clamp(
+            (stage.getBoundingClientRect().top -
+              root.getBoundingClientRect().top) /
+              (root.offsetHeight - stage.offsetHeight),
+          ) * 10.2;
+        if (reduce.matches)
+          p =
+            p < 1
+              ? 0
+              : p < 2.48
+                ? 2.2
+                : Math.min(9.2, 3.2 + 2 * Math.floor((p - 2.48) / 2));
+        if (flight && !reduce.matches) p = scrollPose = travel(ms);
         if (scrollPose < 0 || reduce.matches) scrollPose = p;
-        scrollPose += (p - scrollPose) * (1 - Math.exp(-delta / 83));
-        if (Math.abs(scrollPose - p) < 0.0003) scrollPose = p;
+        scrollPose += (p - scrollPose) * (1 - Math.exp(-delta / 92));
+        if (Math.abs(scrollPose - p) < 0.0004) scrollPose = p;
         p = scrollPose;
-        stage.style.setProperty("--intro", String(1 - ease(p * 3.8)));
-        stage.style.setProperty("--rise", -p * 45 + "vh");
-        stage.style.setProperty("--shelf", String(ease((p - 0.81) / 0.16)));
-        stage.classList.toggle("unfolded", p > 0.27);
-        stage.classList.toggle("shelved", p > 0.95);
+        stage.style.setProperty("--intro", String(1 - ease(p / 0.41)));
+        stage.style.setProperty("--rise", -Math.min(p, 1) * 32 + "vh");
+        stage.classList.toggle("unfolded", p > 0.41);
+        let active = -1;
+        chapters.forEach((el, i) => {
+          const dist = Math.abs(p - (3.2 + i * 2));
+          const alpha = 1 - ease((dist - 0.37) / 0.24);
+          el.style.opacity = String(alpha);
+          el.style.transform = "translateY(" + (1 - alpha) * 3 + "vh)";
+          el.style.visibility = alpha > 0 ? "visible" : "hidden";
+          const hidden = alpha < 0.6;
+          if (el.inert !== hidden) el.inert = hidden;
+          if (alpha > 0.5) active = i;
+          const lift =
+            ease((0.82 - dist) / 0.21) * (1 - ease((0.63 - dist) / 0.17));
+          const cue = el.parentElement?.querySelector<HTMLElement>(
+            '[data-opening="' + i + '"]',
+          );
+          if (cue) cue.style.opacity = String(lift);
+        });
+        links.forEach((a, i) => a.classList.toggle("red", active === i));
+        const shelf =
+          ease((p - 1.93) / 0.15) *
+          (1 -
+            ease(
+              (Math.abs(p - 2.2 - 2 * Math.round((p - 2.2) / 2)) - 0.08) / 0.2,
+            ));
+        stage.style.setProperty("--shelf", String(shelf));
+        stage.classList.toggle("shelved", shelf > 0.88);
+        stage.style.setProperty(
+          "--strip",
+          String(1 - ease((p - 0.05) / 0.25) + ease((p - 1.69) / 0.29)),
+        );
+        stage.style.setProperty("--read", (100 * p) / 10.2 + "%");
+        heroRenderer.shadowMap.enabled = p > 2.38;
       } else if (type === "end") p = 1 - ease(p);
       if (reduce.matches && type !== "hero") p = type === "end" ? 0 : 1;
       paint(

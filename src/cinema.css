@@ -1,0 +1,396 @@
+.intro {
+  height: calc(var(--vh) * 11.2);
+}
+.intro .cue,
+.intro #work {
+  position: absolute;
+  height: 1px;
+  bottom: auto;
+  pointer-events: none;
+}
+.stage .heroText {
+  padding-top: 9vh;
+}
+.stage .heroText h1 {
+  font-size: min(11.75vw, 22svh);
+  line-height: 0.86;
+  letter-spacing: -0.058em;
+  margin-left: -0.04em;
+}
+.stage .heroText p {
+  font-size: min(2.16vw, 4vh);
+  font-weight: 620;
+  margin: 4.4vh 0;
+}
+.heroText .byline {
+  margin-bottom: 3vh;
+}
+.slash {
+  margin: 0 0.23em;
+  color: #8c7868;
+}
+.stage .shelfTitle {
+  letter-spacing: -0.065em;
+  line-height: 0.95;
+}
+.chapter {
+  position: absolute;
+  visibility: hidden;
+  inset: 0 auto 9% var(--pad);
+  width: 41%;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: none;
+}
+.chapter:not([inert]) {
+  pointer-events: auto;
+}
+.scene1,
+.scene3 {
+  left: 56%;
+  width: 41%;
+}
+.chapter .dot {
+  margin-bottom: 3vh;
+  font-size: clamp(11px, 1.04vw, 23px);
+}
+.chapter h2 {
+  font-size: min(7.28vw, 13vh);
+  letter-spacing: -0.059em;
+}
+.scene1 h2,
+.scene3 h2 {
+  font-size: min(6.65vw, 12vh);
+}
+.demo {
+  width: 94%;
+  font-size: clamp(16px, 1.5vw, 32px);
+  letter-spacing: -0.035em;
+}
+.demo p {
+  font-size: 1.24em;
+  margin: 3.1vh 0;
+  font-weight: 610;
+  letter-spacing: -0.05em;
+}
+.demo small {
+  display: block;
+  color: #654c40;
+  font-size: 0.79em;
+  margin-top: 0.84em;
+}
+.demo button[aria-pressed="true"] span,
+.demo button[aria-pressed="true"].solo,
+.languages button[aria-pressed="true"],
+.play {
+  color: var(--cream);
+  background: black;
+}
+.languages {
+  display: flex;
+  margin-bottom: 1em;
+}
+.languages button,
+.solo,
+.restore {
+  font-size: 0.82em;
+  border: 1px solid;
+  padding: 0.34em 1em;
+}
+.languages button {
+  border-color: black;
+  min-width: 5em;
+}
+.checkrow,
+.track,
+.network,
+.ledger,
+.caseActions {
+  border-top: 1px solid #1e120d55;
+  display: flex;
+  align-items: center;
+  gap: 0.83em;
+  width: 100%;
+  padding: 0.62em 0;
+}
+.checkrow span {
+  font-size: 0.8em;
+  border: 1px solid #443c33;
+  width: 1.35em;
+  height: 1.35em;
+  border-radius: 50%;
+}
+.play,
+.solo {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 0.75em;
+  width: 2.5em;
+  height: 2.5em;
+  flex: none;
+}
+.track b {
+  min-width: 3.3em;
+}
+.track input,
+.track progress {
+  accent-color: var(--red);
+  flex: 1;
+  min-width: 0;
+  width: 10%;
+  height: 0.52em;
+}
+.network {
+  font-weight: 680;
+  padding-block: 1.25em;
+}
+.network:before {
+  content: "";
+  width: 0.64em;
+  height: 0.64em;
+  border-radius: 50%;
+  background: var(--red);
+}
+.ledger {
+  justify-content: space-between;
+}
+.caseActions {
+  margin-top: 2.3vh;
+  border: 0;
+  padding: 0;
+  gap: 2vw;
+  font-size: clamp(15px, 1.26vw, 26px);
+}
+.caseActions button {
+  font-size: 1em;
+}
+.guide textarea:focus,
+.guide textarea:focus-visible {
+  outline: 0;
+  resize: none;
+}
+.guide textarea {
+  resize: none;
+}
+.guide form:focus-within {
+  box-shadow: 0 2px 0 black;
+}
+.stage .coverLinks {
+  inset: 22% 3% 19%;
+}
+.stage .coverLinks a:hover {
+  color: var(--cream);
+}
+@media (orientation: portrait) {
+  .stage .heroText {
+    padding-top: 4svh;
+    width: 96%;
+  }
+  .stage .heroText h1 {
+    font-size: min(21.6vw, 12svh);
+  }
+  .stage .heroText p {
+    font-size: min(5.4vw, 3svh);
+    margin: 2vh 0;
+  }
+  .stage .heroText .byline {
+    margin-bottom: 1.7vh;
+  }
+  .stage .coverLinks {
+    inset: 16% 5% 18%;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .chapter {
+    inset: 49% var(--pad) 11%;
+    width: auto;
+    justify-content: center;
+  }
+  .chapter .dot {
+    font-size: min(3vw, 1.38svh);
+    margin: 0 0 1.1vh;
+  }
+  .chapter h2 {
+    font-size: min(11.4vw, 6svh);
+  }
+  .demo {
+    font-size: min(4.1vw, 1.93svh);
+    width: 100%;
+  }
+  .demo p {
+    margin: 1.2svh 0;
+    font-size: 1.08em;
+  }
+  .languages {
+    margin-bottom: 0.45em;
+  }
+  .checkrow,
+  .track,
+  .ledger,
+  .network {
+    padding: 0.31em 0;
+  }
+  .caseActions {
+    margin-top: 1.2vh;
+    gap: 5vw;
+    font-size: min(4vw, 1.82svh);
+  }
+  .caseActions button {
+    padding: 0.54em 0.9em;
+  }
+  .demo small {
+    margin-top: 0.48em;
+  }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  .stage .heroText {
+    padding-top: 4vh;
+  }
+  .stage .heroText h1 {
+    font-size: 17vh;
+  }
+  .chapter {
+    bottom: 14%;
+  }
+  .chapter .dot {
+    margin-bottom: 1.2vh;
+    font-size: 2.4vh;
+  }
+  .chapter h2 {
+    font-size: 9vh;
+  }
+  .demo,
+  .caseActions {
+    font-size: 3.4vh;
+  }
+  .demo p,
+  .caseActions {
+    margin: 1.2vh 0;
+  }
+  .checkrow,
+  .track,
+  .ledger,
+  .network {
+    padding: 0.29em 0;
+  }
+  .languages {
+    margin-bottom: 0.25em;
+  }
+}
+.fallback .intro {
+  height: auto;
+}
+.fallback .stage {
+  position: relative;
+  top: auto;
+  height: auto;
+  overflow: visible;
+}
+.fallback .stage .heroText {
+  min-height: var(--vh);
+}
+.fallback .hero {
+  height: var(--vh);
+}
+.fallback .chapter {
+  position: relative;
+  inset: auto;
+  visibility: visible;
+  width: 100%;
+  min-height: 75vh;
+}
+.fallback .stage .strip {
+  position: relative;
+  inset: auto;
+}
+.fallback .shelfTitle {
+  display: none;
+}
+
+.stage .strip {
+  opacity: var(--strip, 1);
+}
+.stage .heroText h1 {
+  font-weight: 905;
+}
+.stage .shelfTitle {
+  font-weight: 900;
+}
+.chapter h2 {
+  font-weight: 900;
+}
+.stage:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: var(--red);
+  width: var(--read, 0);
+  height: 2px;
+  pointer-events: none;
+}
+.track input {
+  height: 24px;
+  cursor: pointer;
+}
+@media (min-width: 761px) and (orientation: portrait) {
+  .stage .coverLinks {
+    inset: 15% 5%;
+  }
+  .stage .coverLinks span {
+    font-size: 2vw;
+  }
+}
+@media (max-height: 690px) and (orientation: portrait) {
+  .chapter {
+    inset: 45% var(--pad) 11%;
+  }
+  .demo {
+    font-size: min(3.85vw, 2svh);
+  }
+}
+.fallback #work {
+  position: relative;
+  height: auto;
+  pointer-events: auto;
+}
+
+.opening {
+  position: absolute;
+  top: 15%;
+  width: 40%;
+  pointer-events: none;
+  opacity: 0;
+}
+.opening h2 {
+  font-size: min(6.63vw, 12vh);
+  letter-spacing: -0.057em;
+}
+.opening .dot {
+  margin-bottom: 2.7vh;
+}
+.openStatus {
+  display: block;
+  margin-top: 2.7vh;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-weight: 700;
+  font-size: min(1.26vw, 2.7vh);
+}
+@media (orientation: portrait) {
+  .opening {
+    inset: 61% 5% auto;
+    width: 90%;
+  }
+  .opening h2 {
+    font-size: 10vw;
+  }
+  .openStatus {
+    font-size: 3vw;
+  }
+}
+.stage:focus {
+  outline: none;
+}

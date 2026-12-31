@@ -1,58 +1,8 @@
 import Chat from "./Chat";
-import { useState, useRef, useEffect, type ReactNode } from "react";
+import { useState, useRef } from "react";
 import { person, projects } from "./content";
 import { answer, compare, type Result } from "./recruiter";
 import "./guide.css";
-
-export function Welcome({ children }: { children: ReactNode }) {
-  const [show, set] = useState(() => {
-    try {
-      return (
-        (!location.hash || location.hash === "#home") &&
-        !localStorage.getItem("orbit-welcome")
-      );
-    } catch {
-      return true;
-    }
-  });
-  useEffect(() => {
-    if (!show) return;
-    try {
-      localStorage.setItem("orbit-welcome", "seen");
-    } catch {}
-    function leave() {
-      if (window.scrollY > window.innerHeight * 0.85) set(false);
-    }
-    window.addEventListener("scroll", leave);
-    return () => window.removeEventListener("scroll", leave);
-  }, [show]);
-  // Keep the introduction on screen until the visitor starts exploring.
-  return show ? (
-    <div className="welcome">
-      <span className="byline">Harsh Naik　/　Creative engineer</span>
-      <h1>
-        Welcome
-        <br />
-        to ORBIT<span className="red">.</span>
-      </h1>
-      <p>
-        I’m Harsh. Ask my AI guide what I built,
-        <br />
-        or paste a job description to see
-        <br />
-        where my work fits.
-      </p>
-      <a className="black" href="#ask">
-        Ask ORBIT ↗
-      </a>
-      <a className="browse" href="#work">
-        Explore work ↓
-      </a>
-    </div>
-  ) : (
-    children
-  );
-}
 
 const prompts = [
   "Why shortlist Harsh?",
@@ -107,23 +57,21 @@ export function Guide() {
         Ask ORBIT<span className="red">.</span>
       </h2>
       <div className="modes">
-        {["AI chat", "Quick search", "Match a job description"].map(
-          (label, i) => (
-            <button
-              key={i}
-              aria-pressed={tab === i}
-              onClick={() => {
-                if (tab !== i) {
-                  clear();
-                  mode(i);
-                }
-                field.current?.focus();
-              }}
-            >
-              {label}
-            </button>
-          ),
-        )}
+        {["AI chat", "Quick search", "Match a role"].map((label, i) => (
+          <button
+            key={i}
+            aria-pressed={tab === i}
+            onClick={() => {
+              if (tab !== i) {
+                clear();
+                mode(i);
+              }
+              field.current?.focus();
+            }}
+          >
+            {label}
+          </button>
+        ))}
       </div>
       {tab === 0 ? (
         <Chat quick={() => mode(1)} />

@@ -6,7 +6,9 @@ import "@fontsource-variable/inter";
 import "./style.css";
 import { projects, person, skills } from "./content";
 
-import { Guide, Welcome } from "./Guide";
+import { Guide } from "./Guide";
+import { ProjectDemo } from "./Demos";
+import "./cinema.css";
 function Art({ type }: { type: string }) {
   return (
     <div className={"art " + type}>
@@ -77,7 +79,7 @@ function Info({ i }: { i: number }) {
   return (
     <>
       <span className="tag">
-        0{i + 1} / 04　 {p.tag}
+        0{i + 1} / 04 · {p.tag}
       </span>
       <h2>{p.name}</h2>
       <p>{p.intro}</p>
@@ -89,11 +91,21 @@ function App() {
   const [idx, view] = useState(-1);
   useEffect(() => {
     let disposed = false;
+    function fallback() {
+      document.body.classList.add("fallback");
+      document.querySelectorAll<HTMLElement>(".cue").forEach((cue, i) => {
+        cue.removeAttribute("id");
+        if (i)
+          document.querySelectorAll<HTMLElement>(".chapter")[i - 1].id =
+            projects[i - 1].name;
+        else document.querySelector<HTMLElement>(".stage .strip")!.id = "work";
+      });
+    }
     import("./sculpture")
       .then((m) => {
         if (!disposed) m.start();
       })
-      .catch(() => document.body.classList.add("fallback"));
+      .catch(fallback);
     function hash() {
       if (location.hash === "#resume") {
         view(-1);
@@ -116,24 +128,22 @@ function App() {
           <div className="stage">
             <Art type="hero" />
             <div className="heroText">
-              <Welcome>
-                <span className="byline">{person.name}</span>
-                <h1>
-                  CREATIVE
-                  <br />
-                  ENGINEER.
-                </h1>
-                <p>
-                  I build software at the
-                  <br />
-                  intersection of design and AI.
-                </p>
-                <a className="black" href="#work">
-                  Explore work ↓
-                </a>
-              </Welcome>
+              <span className="byline">Welcome to ORBIT</span>
+              <h1>
+                HARSH
+                <br />
+                NAIK<span className="red">.</span>
+              </h1>
+              <p>
+                Creative engineer <span className="slash">/</span> Hyderabad
+              </p>
+              <a className="black" href="#work">
+                Explore work ↓
+              </a>
             </div>
-            <div className="shelfTitle">Selected work</div>
+            <div className="shelfTitle">
+              Selected work<span className="red">.</span>
+            </div>
             <div className="coverLinks">
               {projects.map((p) => (
                 <a
@@ -145,56 +155,93 @@ function App() {
                 </a>
               ))}
             </div>
+            {projects.map((p, i) => (
+              <div
+                key={p.name}
+                aria-hidden="true"
+                className={"opening scene" + i}
+                data-opening={i}
+              >
+                <span className="dot">0{i + 1} / 04</span>
+                <h2>
+                  {p.name}
+                  <span className="red">.</span>
+                </h2>
+                <span className="openStatus">
+                  {
+                    [
+                      "Checking documents",
+                      "Voice input",
+                      "Signal lost",
+                      "Isolating sources",
+                    ][i]
+                  }
+                </span>
+              </div>
+            ))}
+            {projects.map((p, i) => (
+              <section
+                className={"chapter scene" + i}
+                key={p.name}
+                data-chapter={i}
+                aria-label={p.name}
+              >
+                <span className="dot">
+                  0{i + 1} / 04{" · "}
+                  {
+                    [
+                      "Public services",
+                      "Voice AI",
+                      "Offline simulation",
+                      "Project Expo winner",
+                    ][i]
+                  }
+                </span>
+                <h2>
+                  {p.name}
+                  <span className="red">.</span>
+                </h2>
+                <ProjectDemo i={i} />
+                <div className="caseActions">
+                  <button
+                    className="black"
+                    onClick={() => {
+                      view(i);
+                      dialog.current?.showModal();
+                    }}
+                  >
+                    View project ↗
+                  </button>
+                  <a href="#work">All books ↑</a>
+                </div>
+              </section>
+            ))}
             <Links />
           </div>
-          <div id="work" />
+          {["work", ...projects.map((p) => p.name)].map((name, i) => (
+            <div
+              id={name}
+              className="cue"
+              data-at={i ? 1.2 + 2 * i : 2.2}
+              key={name}
+              style={{
+                top: "calc(var(--vh) * " + (i ? 1.2 + 2 * i : 2.2) + ")",
+              }}
+            />
+          ))}
         </div>
-        {projects.map((p, i) => (
-          <section
-            key={p.name}
-            id={p.name}
-            className={"split project " + (i % 2 ? "flip" : "")}
-          >
-            <Art type={"book" + i} />
-            <div className="copy">
-              <Info i={i} />
-              {p.detail || p.repo || p.live ? (
-                <button
-                  className="black"
-                  onClick={() => {
-                    view(i);
-                    dialog.current?.showModal();
-                  }}
-                >
-                  View project ↗
-                </button>
-              ) : (
-                <a className="black" href="#contact">
-                  Ask me about it ↗
-                </a>
-              )}
-            </div>
-            <Links active={i} />
-          </section>
-        ))}
         <section id="about" className="split">
           <Art type="head" />
           <div className="copy">
             <span className="dot">{person.name || "About me"}</span>
             <h2>
-              Curious by
+              I build for
               <br />
-              nature.
+              everyday
               <br />
-              An engineer
-              <br />
-              by choice.
+              problems<span className="red">.</span>
             </h2>
-            <p>
-              Full-stack development　/　Applied AI
-              <br />
-              Research
-            </p>
+            <p>Hyderabad　/　Computer Science　/　2029</p>
           </div>
         </section>
         <section id="engineering" className="split">
@@ -202,7 +249,7 @@ function App() {
             <h2>
               Engineering
               <br />
-              index.
+              index<span className="red">.</span>
             </h2>
             <Art type="fold" />
           </div>
@@ -214,7 +261,11 @@ function App() {
                   {name}
                 </summary>
                 <p>{desc}</p>
-                <a href={"#" + projects[id].name}>{projects[id].name} ↗</a>
+                {i === 4 ? (
+                  <a href="#home">See the sculpture ↑</a>
+                ) : (
+                  <a href={"#" + projects[id].name}>{projects[id].name} ↗</a>
+                )}
               </details>
             ))}
           </div>
@@ -236,7 +287,7 @@ function App() {
           <div className="outro">
             <Art type="end" />
             <a href={person.email ? "mailto:" + person.email : person.github}>
-              Get in touch ↗
+              Email Harsh ↗
             </a>
             <p>{person.email}</p>
           </div>
