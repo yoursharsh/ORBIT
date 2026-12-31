@@ -1,0 +1,200 @@
+.welcome h1 {
+  text-transform: uppercase;
+}
+.stage .heroText .welcome p {
+  font-size: min(2.1vw, 4.3svh);
+  line-height: 1.16;
+  margin: 4.4vh 0;
+}
+.browse {
+  margin-left: 1.6em;
+  font-size: clamp(16px, 1.38vw, 28px);
+}
+#ask {
+  grid-template-columns: 47% 53%;
+  padding-block: 6vh;
+}
+#ask .orb {
+  position: sticky;
+  top: 18vh;
+  align-self: start;
+}
+.guide {
+  width: 100%;
+  min-width: 0;
+  padding-right: 1vw;
+  letter-spacing: -0.02em;
+}
+.guide .dot {
+  margin: 0 0 1.3em;
+}
+.modes,
+.actions,
+.references {
+  display: flex;
+  gap: 1.3em;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.modes {
+  margin-top: 2em;
+  font-size: clamp(15px, 1.3vw, 24px);
+}
+.modes button {
+  border-bottom: 2px solid transparent;
+  padding-bottom: 0.45em;
+  color: #79685c;
+}
+.modes button[aria-pressed="true"] {
+  color: inherit;
+  border-color: var(--red);
+}
+.guide form {
+  align-items: end;
+  margin-top: 1.2em;
+  gap: 0.6em;
+}
+.guide textarea {
+  background: none;
+  color: inherit;
+  border: none;
+  resize: vertical;
+  font: inherit;
+  letter-spacing: -0.035em;
+  flex: 1;
+  min-width: 0;
+  font-size: clamp(18px, 1.6vw, 30px);
+}
+.guide .local {
+  margin: 1em 0 1.6em;
+}
+.suggestions button,
+.references {
+  display: flex;
+  width: 100%;
+  padding: 0.78em 0;
+  border-top: 1px solid #20140840;
+  font-size: clamp(16px, 1.33vw, 26px);
+  text-align: left;
+}
+.suggestions button span,
+.references a:first-child {
+  margin-right: auto;
+}
+.suggestions button span {
+  margin: 0 0 0 auto;
+  color: var(--red);
+}
+.guide .response p {
+  margin: 1em 0;
+  white-space: pre-line;
+  font-size: clamp(17px, 1.38vw, 25px);
+  max-width: 60ch;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+}
+.probe {
+  border-left: 3px solid var(--red);
+  padding-left: 1em;
+}
+.actions {
+  border-top: 1px solid;
+  padding-top: 1em;
+  font-size: 15px;
+  gap: 1em;
+}
+.actions button:first-child {
+  color: #b51b0c;
+}
+@media (max-width: 760px), (orientation: portrait) {
+  .stage .heroText .welcome p {
+    font-size: min(4.9vw, 3.3vh);
+    margin: 2vh 0;
+  }
+  .welcome .byline {
+    font-size: min(2.8vw, 14px);
+  }
+  #ask .orb {
+    position: relative;
+    top: auto;
+    width: 100%;
+    height: min(47vw, 23vh);
+  }
+  #ask {
+    justify-content: flex-start;
+  }
+  .modes {
+    gap: 1em;
+    font-size: clamp(13px, 3.7vw, 17px);
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .stage .heroText .welcome p {
+    font-size: 3.9vh;
+    margin: 2vh 0;
+  }
+  .welcome .byline {
+    font-size: 1.25vw;
+  }
+  .browse {
+    font-size: 14px;
+  }
+}
+.guide .transcript {
+  max-height: 32vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.guide .transcript p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: none;
+  font-size: clamp(16px, 1.33vw, 22px);
+  margin: 0 0 1em;
+}
+.transcript strong {
+  display: block;
+  color: #b21b0c;
+  font-size: 0.8em;
+  margin-bottom: 0.35em;
+}
+.chat button.black {
+  font-size: 16px;
+  padding: 0.65em 0.9em;
+}
+.chat button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.chat .local {
+  line-height: 1.4;
+}
+.chat .suggestions {
+  margin-top: -1em;
+}
+@media (max-width: 760px) {
+  .guide .modes {
+    gap: 12px;
+    font-size: clamp(12px, 3.4vw, 16px);
+  }
+}
+.chat .evidence {
+  font-size: 15px;
+  line-height: 1.45;
+}
+.chat .evidence summary {
+  font-size: 16px;
+  padding: 0.6em 0;
+}
+.chat .evidence div {
+  white-space: pre-line;
+}
+.chat .transcript {
+  max-height: 25vh;
+}
+.chat .local {
+  margin: 1em 0;
+}
+.chat .suggestions {
+  margin-top: 0;
+}

@@ -1,0 +1,16 @@
+{
+  "name": "orbit-harsh-naik",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-06-01",
+  "ai": { "binding": "AI", "remote": true },
+  "ratelimits": [
+    {
+      "name": "CHAT_LIMIT",
+      "namespace_id": "1064",
+      "simple": { "limit": 12, "period": 60 },
+    },
+  ],
+}
